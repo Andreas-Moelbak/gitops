@@ -13,3 +13,5 @@ spec:
         name: podinfo
   values:
     replicaCount: 1
+    metrics:
+      enabled: true # exposes /metrics + prometheus.io/* annotations for scraping

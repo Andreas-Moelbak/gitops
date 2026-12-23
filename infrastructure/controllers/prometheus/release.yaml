@@ -1,0 +1,27 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: prometheus
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: prometheus
+      version: "31.3.x"
+      sourceRef:
+        kind: HelmRepository
+        name: prometheus-community
+  values:
+    # Minimal server-only install: its default scrape config already
+    # discovers pods carrying prometheus.io/* annotations (podinfo does).
+    alertmanager:
+      enabled: false
+    pushgateway:
+      enabled: false
+    nodeExporter:
+      enabled: false
+    kubeStateMetrics:
+      enabled: false
+    server:
+      persistentVolume:
+        enabled: false # demo: stateless, no PV dependency

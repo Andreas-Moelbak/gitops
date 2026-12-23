@@ -7,9 +7,11 @@ spec:
     name: podinfo
   minReplicaCount: 1
   maxReplicaCount: 5
-  cooldownPeriod: 60
+  pollingInterval: 15 # query Prometheus every 15s — snappy for testing
+  cooldownPeriod: 60 # scale back down 60s after load drops
   triggers:
-    - type: cpu
+    - type: prometheus
       metadata:
-        type: Utilization
-        value: "60" # scale up when pods exceed 60% of their CPU request on average
+        serverAddress: http://prometheus-server.monitoring.svc.cluster.local:80
+        query: sum(rate(http_requests_total{namespace="podinfo"}[2m])) or vector(0)
+        threshold: "1" # low on purpose: avg >1 req/s across podinfo pods scales out
